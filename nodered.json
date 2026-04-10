@@ -1,0 +1,490 @@
+[
+    {
+        "id": "mqtt_in_temp",
+        "type": "mqtt in",
+        "z": "3b701dda24903143",
+        "name": "Nhiệt độ",
+        "topic": "farm/env/temp",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "b1f2a3c4.d5e6f8",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 160,
+        "y": 460,
+        "wires": [
+            [
+                "gauge_temp",
+                "chart_temp",
+                "func_auto_fan"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_hum",
+        "type": "mqtt in",
+        "z": "3b701dda24903143",
+        "name": "Độ ẩm",
+        "topic": "farm/env/hum",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "b1f2a3c4.d5e6f8",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 160,
+        "y": 560,
+        "wires": [
+            [
+                "gauge_hum",
+                "chart_hum",
+                "func_auto_pump"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_alert",
+        "type": "mqtt in",
+        "z": "3b701dda24903143",
+        "name": "Cảnh báo",
+        "topic": "farm/security/alert",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "b1f2a3c4.d5e6f8",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 160,
+        "y": 660,
+        "wires": [
+            [
+                "text_alert",
+                "toast_alert"
+            ]
+        ]
+    },
+    {
+        "id": "gauge_temp",
+        "type": "ui_gauge",
+        "z": "3b701dda24903143",
+        "name": "",
+        "group": "group_env",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Nhiệt độ (°C)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "50",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "x": 410,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "chart_temp",
+        "type": "ui_chart",
+        "z": "3b701dda24903143",
+        "name": "",
+        "group": "group_chart",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "°C",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "50",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "colors": [
+            "#ca3838",
+            "#1f77b4",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "x": 410,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "gauge_hum",
+        "type": "ui_gauge",
+        "z": "3b701dda24903143",
+        "name": "",
+        "group": "group_env",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Độ ẩm (%)",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "100",
+        "colors": [
+            "#00b500",
+            "#0080ff",
+            "#0000ff"
+        ],
+        "x": 410,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "chart_hum",
+        "type": "ui_chart",
+        "z": "3b701dda24903143",
+        "name": "",
+        "group": "group_chart",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "%",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "x": 410,
+        "y": 560,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "func_auto_fan",
+        "type": "function",
+        "z": "3b701dda24903143",
+        "name": "Auto Quạt (>35°C)",
+        "func": "var t = parseFloat(msg.payload);\nif(t > 35) {\n    return {payload: \"ON\"};\n} else {\n    return {payload: \"OFF\"};\n}",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 620,
+        "wires": [
+            [
+                "switch_fan"
+            ]
+        ]
+    },
+    {
+        "id": "func_auto_pump",
+        "type": "function",
+        "z": "3b701dda24903143",
+        "name": "Auto Bơm (<40%)",
+        "func": "var h = parseFloat(msg.payload);\nif(h < 40) {\n    return {payload: \"ON\"};\n} else {\n    return {payload: \"OFF\"};\n}",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 660,
+        "wires": [
+            [
+                "switch_pump"
+            ]
+        ]
+    },
+    {
+        "id": "text_alert",
+        "type": "ui_text",
+        "z": "3b701dda24903143",
+        "group": "group_security",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Trạng thái:",
+        "format": "<font color='{{msg.payload == \"MOTION_DETECTED\" ? \"red\" : \"green\"}}'><h2>{{msg.payload == \"MOTION_DETECTED\" ? \"CÓ XÂM NHẬP!\" : \"An Toàn\"}}</h2></font>",
+        "layout": "row-spread",
+        "x": 410,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "toast_alert",
+        "type": "ui_toast",
+        "z": "3b701dda24903143",
+        "position": "top right",
+        "displayTime": "3",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Popup Cảnh báo",
+        "x": 410,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "switch_light",
+        "type": "ui_switch",
+        "z": "3b701dda24903143",
+        "name": "",
+        "label": "Đèn Chiếu Sáng",
+        "tooltip": "",
+        "group": "group_control",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "farm/light/control",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": true,
+        "className": "",
+        "x": 200,
+        "y": 820,
+        "wires": [
+            [
+                "mqtt_out_light"
+            ]
+        ]
+    },
+    {
+        "id": "switch_fan",
+        "type": "ui_switch",
+        "z": "3b701dda24903143",
+        "name": "",
+        "label": "Quạt Gió (Làm mát)",
+        "tooltip": "",
+        "group": "group_control",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "farm/fan/control",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 610,
+        "y": 620,
+        "wires": [
+            [
+                "mqtt_out_fan"
+            ]
+        ]
+    },
+    {
+        "id": "switch_pump",
+        "type": "ui_switch",
+        "z": "3b701dda24903143",
+        "name": "",
+        "label": "Máy Bơm (Tưới tiêu)",
+        "tooltip": "",
+        "group": "group_control",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "farm/pump/control",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 610,
+        "y": 660,
+        "wires": [
+            [
+                "mqtt_out_pump"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_light",
+        "type": "mqtt out",
+        "z": "3b701dda24903143",
+        "name": "Gửi lệnh Đèn",
+        "topic": "farm/light/control",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "b1f2a3c4.d5e6f8",
+        "x": 450,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "mqtt_out_fan",
+        "type": "mqtt out",
+        "z": "3b701dda24903143",
+        "name": "Gửi lệnh Quạt",
+        "topic": "farm/fan/control",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "b1f2a3c4.d5e6f8",
+        "x": 810,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "mqtt_out_pump",
+        "type": "mqtt out",
+        "z": "3b701dda24903143",
+        "name": "Gửi lệnh Bơm",
+        "topic": "farm/pump/control",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "b1f2a3c4.d5e6f8",
+        "x": 810,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "b1f2a3c4.d5e6f8",
+        "type": "mqtt-broker",
+        "name": "HiveMQ",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthQos": "0",
+        "willQos": "0"
+    },
+    {
+        "id": "group_env",
+        "type": "ui_group",
+        "name": "Thông số hiện tại",
+        "tab": "tab_farm",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "group_chart",
+        "type": "ui_group",
+        "name": "Biểu đồ theo thời gian",
+        "tab": "tab_farm",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "group_security",
+        "type": "ui_group",
+        "name": "Giám sát An ninh",
+        "tab": "tab_farm",
+        "order": 4,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "group_control",
+        "type": "ui_group",
+        "name": "Điều khiển Thiết bị",
+        "tab": "tab_farm",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "tab_farm",
+        "type": "ui_tab",
+        "name": "Nông Trại Thông Minh",
+        "icon": "dashboard",
+        "order": 1
+    },
+    {
+        "id": "8edc7cdb3dd1ce23",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
